@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App with Project Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar {
+            width: 300px;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .new-project-btn {
+            width: 100%;
+            padding: 10px 15px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .new-project-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .projects-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 10px;
+        }
+
+        .project-item {
+            margin: 10px 0;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .project-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .project-header {
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .project-name {
+            color: white;
+            font-weight: 500;
+        }
+
+        .project-toggle {
+            color: rgba(255, 255, 255, 0.7);
+            transition: transform 0.3s ease;
+        }
+
+        .project-item.expanded .project-toggle {
+            transform: rotate(90deg);
+        }
+
+        .files-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .project-item.expanded .files-list {
+            max-height: 200px;
+        }
+
+        .file-item {
+            padding: 8px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.2s ease;
+        }
+
+        .file-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .add-file-btn {
+            padding: 8px 20px;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-style: italic;
+        }
+
+        .add-file-btn:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-title {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .chat-input:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            min-width: 300px;
+        }
+
+        .modal-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .modal-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+
+        .modal-btn.primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .context-menu {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 5px 0;
+            display: none;
+            z-index: 1001;
+        }
+
+        .context-menu-item {
+            padding: 10px 15px;
+            color: white;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .context-menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Projects</h2>
+                <button class="new-project-btn" onclick="showNewProjectModal()">+ New Project</button>
+            </div>
+            <div class="projects-container" id="projects-container">
+                <!-- Projects will be dynamically added here -->
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div class="chat-header">
+                <h1 class="chat-title">Chat Assistant</h1>
+            </div>
+            <div class="messages-container" id="messages-container">
+                <div class="message assistant">
+                    Hello! I'm your AI assistant. You can create projects and add files using the sidebar on the left. How can I help you today?
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" class="chat-input" placeholder="Type your message..." onkeypress="handleChatKeyPress(event)" id="chat-input">
+            </div>
+        </div>
+    </div>
+
+    <!-- New Project Modal -->
+    <div class="modal" id="new-project-modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Create New Project</h3>
+            <input type="text" class="modal-input" placeholder="Project name..." id="project-name-input">
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" onclick="closeModal('new-project-modal')">Cancel</button>
+                <button class="modal-btn primary" onclick="createProject()">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add File Modal -->
+    <div class="modal" id="add-file-modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Add File</h3>
+            <input type="text" class="modal-input" placeholder="File name..." id="file-name-input">
+            <div class="modal-buttons">
+                <button class="modal-btn secondary" onclick="closeModal('add-file-modal')">Cancel</button>
+                <button class="modal-btn primary" onclick="addFile()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="context-menu">
+        <div class="context-menu-item" onclick="deleteProject()">Delete Project</div>
+    </div>
+
+    <script>
+        class ChatApp {
+            constructor() {
+                this.projects = JSON.parse(localStorage.getItem('chatProjects') || '[]');
+                this.currentProjectId = null;
+                this.currentFileId = null;
+                this.contextMenuTarget = null;
+                this.renderProjects();
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                document.addEventListener('click', (e) => {
+                    document.getElementById('context-menu').style.display = 'none';
+                });
+
+                document.addEventListener('contextmenu', (e) => {
+                    if (e.target.closest('.project-header')) {
+                        e.preventDefault();
+                        this.showContextMenu(e, e.target.closest('.project-item'));
+                    }
+                });
+            }
+
+            showContextMenu(event, projectItem) {
+                const contextMenu = document.getElementById('context-menu');
+                this.contextMenuTarget = projectItem;
+                contextMenu.style.display = 'block';
+                contextMenu.style.left = event.pageX + 'px';
+                contextMenu.style.top = event.pageY + 'px';
+            }
+
+            generateId() {
+                return Math.random().toString(36).substr(2, 9);
+            }
+
+            saveProjects() {
+                localStorage.setItem('chatProjects', JSON.stringify(this.projects));
+            }
+
+            createProject(name) {
+                const project = {
+                    id: this.generateId(),
+                    name: name,
+                    files: [],
+                    expanded: false
+                };
+                this.projects.push(project);
+                this.saveProjects();
+                this.renderProjects();
+                return project;
+            }
+
+            deleteProject() {
+                if (!this.contextMenuTarget) return;
+                
+                const projectId = this.contextMenuTarget.dataset.projectId;
+                this.projects = this.projects.filter(p => p.id !== projectId);
+                this.saveProjects();
+                this.renderProjects();
+                this.contextMenuTarget = null;
+            }
+
+            addFileToProject(projectId, fileName) {
+                const project = this.projects.find(p => p.id === projectId);
+                if (project) {
+                    const file = {
+                        id: this.generateId(),
+                        name: fileName,
+                        content: ''
+                    };
+                    project.files.push(file);
+                    this.saveProjects();
+                    this.renderProjects();
+                    return file;
+                }
+                return null;
+            }
+
+            toggleProject(projectId) {
+                const project = this.projects.find(p => p.id === projectId);
+                if (project) {
+                    project.expanded = !project.expanded;
+                    this.saveProjects();
+                    this.renderProjects();
+                }
+            }
+
+            selectFile(projectId, fileId) {
+                this.currentProjectId = projectId;
+                this.currentFileId = fileId;
+                const project = this.projects.find(p => p.id === projectId);
+                const file = project?.files.find(f => f.id === fileId);
+                
+                if (file) {
+                    this.addMessage('assistant', `File "${file.name}" selected from project "${project.name}"`);
+                }
+            }
+
+            renderProjects() {
+                const container = document.getElementById('projects-container');
+                container.innerHTML = '';
+
+                this.projects.forEach(project => {
+                    const projectDiv = document.createElement('div');
+                    projectDiv.className = `project-item ${project.expanded ? 'expanded' : ''}`;
+                    projectDiv.dataset.projectId = project.id;
+
+                    projectDiv.innerHTML = `
+                        <div class="project-header" onclick="app.toggleProject('${project.id}')">
+                            <span class="project-name">${project.name}</span>
+                            <span class="project-toggle">▶</span>
+                        </div>
+                        <div class="files-list">
+                            ${project.files.map(file => `
+                                <div class="file-item" onclick="app.selectFile('${project.id}', '${file.id}')">
+                                    📄 ${file.name}
+                                </div>
+                            `).join('')}
+                            <div class="add-file-btn" onclick="showAddFileModal('${project.id}')">+ Add file</div>
+                        </div>
+                    `;
+
+                    container.appendChild(projectDiv);
+                });
+            }
+
+            addMessage(sender, text) {
+                const messagesContainer = document.getElementById('messages-container');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                messageDiv.textContent = text;
+                messagesContainer.appendChild(messageDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            sendMessage(text) {
+                if (!text.trim()) return;
+                
+                this.addMessage('user', text);
+                
+                setTimeout(() => {
+                    let response = "I received your message: \"" + text + "\"";
+                    
+                    if (this.currentProjectId && this.currentFileId) {
+                        const project = this.projects.find(p => p.id === this.currentProjectId);
+                        const file = project?.files.find(f => f.id === this.currentFileId);
+                        if (project && file) {
+                            response += ` I can see you have "${file.name}" selected from the "${project.name}" project.`;
+                        }
+                    }
+                    
+                    this.addMessage('assistant', response);
+                }, 500);
+            }
+        }
+
+        const app = new ChatApp();
+
+        function showNewProjectModal() {
+            document.getElementById('new-project-modal').style.display = 'block';
+            document.getElementById('project-name-input').focus();
+        }
+
+        function showAddFileModal(projectId) {
+            document.getElementById('add-file-modal').style.display = 'block';
+            document.getElementById('add-file-modal').dataset.projectId = projectId;
+            document.getElementById('file-name-input').focus();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function createProject() {
+            const input = document.getElementById('project-name-input');
+            const name = input.value.trim();
+            if (name) {
+                app.createProject(name);
+                input.value = '';
+                closeModal('new-project-modal');
+            }
+        }
+
+        function addFile() {
+            const input = document.getElementById('file-name-input');
+            const modal = document.getElementById('add-file-modal');
+            const projectId = modal.dataset.projectId;
+            const fileName = input.value.trim();
+            
+            if (fileName && projectId) {
+                app.addFileToProject(projectId, fileName);
+                input.value = '';
+                closeModal('add-file-modal');
+            }
+        }
+
+        function deleteProject() {
+            app.deleteProject();
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('chat-input');
+                app.sendMessage(input.value);
+                input.value = '';
+            }
+        }
+
+        document.getElementById('project-name-input').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                createProject();
+            }
+        });
+
+        document.getElementById('file-name-input').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                addFile();
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal('new-project-modal');
+                closeModal('add-file-modal');
+            }
+        });
+    </script>
+</body>
+</html>
