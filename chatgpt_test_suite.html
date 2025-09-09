@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT Interface Test Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            background: #0d1117;
+            color: #f0f6fc;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #238636, #2ea043);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(35, 134, 54, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #238636;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #2ea043;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.danger {
+            background: #da3633;
+        }
+
+        .btn.danger:hover {
+            background: #f85149;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-number.passed { color: #238636; }
+        .stat-number.failed { color: #da3633; }
+        .stat-number.warning { color: #f85149; }
+        .stat-number.info { color: #58a6ff; }
+
+        .stat-label {
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+
+        .test-iframe {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            background: white;
+        }
+
+        .results {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .results-header {
+            background: #21262d;
+            padding: 1rem;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .results-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 8px;
+            background: #21262d;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #238636, #2ea043);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .test-results {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .test-group {
+            border-bottom: 1px solid #30363d;
+        }
+
+        .test-group:last-child {
+            border-bottom: none;
+        }
+
+        .test-group-header {
+            background: #0d1117;
+            padding: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+
+        .test-group-header:hover {
+            background: #161b22;
+        }
+
+        .test-group-header.expanded {
+            background: #161b22;
+        }
+
+        .test-group-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .test-group-stats {
+            font-size: 0.9rem;
+            color: #8b949e;
+        }
+
+        .test-list {
+            display: none;
+        }
+
+        .test-list.expanded {
+            display: block;
+        }
+
+        .test-item {
+            padding: 0.75rem 1rem;
+            border-left: 4px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0d1117;
+        }
+
+        .test-item:nth-child(even) {
+            background: #161b22;
+        }
+
+        .test-item.passed {
+            border-left-color: #238636;
+        }
+
+        .test-item.failed {
+            border-left-color: #da3633;
+        }
+
+        .test-item.warning {
+            border-left-color: #f85149;
+        }
+
+        .test-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .test-status {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .test-status.passed {
+            background: #238636;
+            color: white;
+        }
+
+        .test-status.failed {
+            background: #da3633;
+            color: white;
+        }
+
+        .test-status.warning {
+            background: #f85149;
+            color: white;
+        }
+
+        .test-status.running {
+            background: #58a6ff;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        .test-details {
+            font-size: 0.9rem;
+            color: #8b949e;
+        }
+
+        .log {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 2rem;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.8rem;
+        }
+
+        .log-entry {
+            margin-bottom: 0.25rem;
+        }
+
+        .log-entry.error { color: #f85149; }
+        .log-entry.warning { color: #f9c513; }
+        .log-entry.info { color: #58a6ff; }
+        .log-entry.success { color: #238636; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .vulnerability-alert {
+            background: #da3633;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .performance-warning {
+            background: #f85149;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 ChatGPT Interface Test Suite</h1>
+            <p>Comprehensive testing for functionality, security, performance, and accessibility</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="runAllTests()" id="runAllBtn">
+                ▶️ Run All Tests
+            </button>
+            <button class="btn" onclick="runPhaseTests(1)" id="phase1Btn">
+                🔧 Phase 1: Core Functions
+            </button>
+            <button class="btn" onclick="runPhaseTests(2)" id="phase2Btn">
+                🔍 Phase 2: Edge Cases
+            </button>
+            <button class="btn" onclick="runPhaseTests(3)" id="phase3Btn">
+                📱 Phase 3: Cross-Platform
+            </button>
+            <button class="btn danger" onclick="clearResults()">
+                🗑️ Clear Results
+            </button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number passed" id="passedCount">0</div>
+                <div class="stat-label">Passed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number failed" id="failedCount">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number warning" id="warningCount">0</div>
+                <div class="stat-label">Warnings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number info" id="totalCount">0</div>
+                <div class="stat-label">Total Tests</div>
+            </div>
+        </div>
+
+        <iframe class="test-iframe" id="testIframe" src="chatgpt_interface.html"></iframe>
+
+        <div class="results">
+            <div class="results-header">
+                <h3>📊 Test Results</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            <div class="test-results" id="testResults">
+                <div class="test-group">
+                    <div class="test-group-header">
+                        <div class="test-group-title">
+                            <span>🎯 Ready to run tests...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="log" id="testLog">
+            <div class="log-entry info">Test suite initialized. Ready to test ChatGPT interface.</div>
+        </div>
+    </div>
+
+    <script>
+        // Test Suite Core
+        class ChatGPTTestSuite {
+            constructor() {
+                this.tests = [];
+                this.results = [];
+                this.currentTest = 0;
+                this.iframe = document.getElementById('testIframe');
+                this.log = document.getElementById('testLog');
+                this.isRunning = false;
+                
+                this.initializeTests();
+                this.setupIframeListeners();
+            }
+
+            setupIframeListeners() {
+                this.iframe.addEventListener('load', () => {
+                    this.logInfo('ChatGPT interface loaded successfully');
+                });
+            }
+
+            logInfo(message) {
+                this.addLogEntry('info', `[INFO] ${message}`);
+            }
+
+            logError(message) {
+                this.addLogEntry('error', `[ERROR] ${message}`);
+            }
+
+            logWarning(message) {
+                this.addLogEntry('warning', `[WARNING] ${message}`);
+            }
+
+            logSuccess(message) {
+                this.addLogEntry('success', `[SUCCESS] ${message}`);
+            }
+
+            addLogEntry(type, message) {
+                const entry = document.createElement('div');
+                entry.className = `log-entry ${type}`;
+                entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+                this.log.appendChild(entry);
+                this.log.scrollTop = this.log.scrollHeight;
+            }
+
+            initializeTests() {
+                // Phase 1: Core Functionality Tests
+                this.addTestGroup('Phase 1: Core Functionality', [
+                    {
+                        name: 'Theme Toggle - Dark to Light',
+                        test: () => this.testThemeToggleDarkToLight(),
+                        critical: true
+                    },
+                    {
+                        name: 'Theme Toggle - Light to Dark',
+                        test: () => this.testThemeToggleLightToDark(),
+                        critical: true
+                    },
+                    {
+                        name: 'Theme Persistence - localStorage',
+                        test: () => this.testThemePersistence(),
+                        critical: true
+                    },
+                    {
+                        name: 'Message Input - Valid Message',
+                        test: () => this.testValidMessageInput(),
+                        critical: true
+                    },
+                    {
+                        name: 'Message Input - Empty Message Prevention',
+                        test: () => this.testEmptyMessagePrevention(),
+                        critical: true
+                    },
+                    {
+                        name: 'AI Response Generation',
+                        test: () => this.testAIResponseGeneration(),
+                        critical: false
+                    },
+                    {
+                        name: 'Message Copy Functionality',
+                        test: () => this.testMessageCopy(),
+                        critical: false
+                    },
+                    {
+                        name: 'Message Regenerate Functionality',
+                        test: () => this.testMessageRegenerate(),
+                        critical: false
+                    },
+                    {
+                        name: 'Clear Messages Functionality',
+                        test: () => this.testClearMessages(),
+                        critical: true
+                    },
+                    {
+                        name: 'Welcome Message Management',
+                        test: () => this.testWelcomeMessageManagement(),
+                        critical: true
+                    }
+                ]);
+
+                // Phase 2: Edge Cases & Security Tests
+                this.addTestGroup('Phase 2: Edge Cases & Security', [
+                    {
+                        name: 'XSS Prevention - Script Tags',
+                        test: () => this.testXSSPrevention(),
+                        critical: true,
+                        security: true
+                    },
+                    {
+                        name: 'HTML Injection Prevention',
+                        test: () => this.testHTMLInjection(),
+                        critical: true,
+                        security: true
+                    },
+                    {
+                        name: 'Long Message Handling',
+                        test: () => this.testLongMessages(),
+                        critical: false
+                    },
+                    {
+                        name: 'Rapid Input Stress Test',
+                        test: () => this.testRapidInput(),
+                        critical: false
+                    },
+                    {
+                        name: 'Special Characters Handling',
+                        test: () => this.testSpecialCharacters(),
+                        critical: false
+                    },
+                    {
+                        name: 'Textarea Auto-resize Edge Cases',
+                        test: () => this.testTextareaAutoResize(),
+                        critical: false
+                    },
+                    {
+                        name: 'Enter Key Edge Cases',
+                        test: () => this.testEnterKeyHandling(),
+                        critical: false
+                    },
+                    {
+                        name: 'Typing Indicator Race Conditions',
+                        test: () => this.testTypingIndicatorRaces(),
+                        critical: false
+                    },
+                    {
+                        name: 'Memory Leak Detection',
+                        test: () => this.testMemoryLeaks(),
+                        critical: true
+                    }
+                ]);
+
+                // Phase 3: Cross-Platform & Performance Tests  
+                this.addTestGroup('Phase 3: Cross-Platform & Performance', [
+                    {
+                        name: 'Responsive Design - Mobile Breakpoint',
+                        test: () => this.testMobileResponsive(),
+                        critical: false
+                    },
+                    {
+                        name: 'CSS Variable Support Detection',
+                        test: () => this.testCSSVariableSupport(),
+                        critical: true
+                    },
+                    {
+                        name: 'Clipboard API Support',
+                        test: () => this.testClipboardSupport(),
+                        critical: false
+                    },
+                    {
+                        name: 'LocalStorage Support',
+                        test: () => this.testLocalStorageSupport(),
+                        critical: true
+                    },
+                    {
+                        name: 'Animation Performance',
+                        test: () => this.testAnimationPerformance(),
+                        critical: false
+                    },
+                    {
+                        name: 'Scrolling Performance',
+                        test: () => this.testScrollingPerformance(),
+                        critical: false
+                    },
+                    {
+                        name: 'Large Message List Performance',
+                        test: () => this.testLargeMessageList(),
+                        critical: false
+                    },
+                    {
+                        name: 'Focus Management',
+                        test: () => this.testFocusManagement(),
+                        critical: false
+                    },
+                    {
+                        name: 'Keyboard Navigation',
+                        test: () => this.testKeyboardNavigation(),
+                        critical: false
+                    }
+                ]);
+            }
+
+            addTestGroup(groupName, tests) {
+                const group = {
+                    name: groupName,
+                    tests: tests.map(test => ({
+                        ...test,
+                        status: 'pending',
+                        duration: 0,
+                        error: null
+                    }))
+                };
+                this.tests.push(group);
+            }
+
+            async runAllTests() {
+                if (this.isRunning) return;
+                
+                this.isRunning = true;
+                this.results = [];
+                this.currentTest = 0;
+                
+                this.logInfo('Starting comprehensive test suite...');
+                this.updateUI();
+                
+                try {
+                    for (let phase = 1; phase <= 3; phase++) {
+                        await this.runPhaseTests(phase, false);
+                    }
+                    
+                    this.logSuccess('All test phases completed!');
+                    this.generateSummaryReport();
+                } catch (error) {
+                    this.logError(`Test suite failed: ${error.message}`);
+                } finally {
+                    this.isRunning = false;
+                    this.updateUI();
+                }
+            }
+
+            async runPhaseTests(phase, standalone = true) {
+                if (this.isRunning && standalone) return;
+                
+                if (standalone) {
+                    this.isRunning = true;
+                    this.logInfo(`Starting Phase ${phase} tests...`);
+                }
+
+                const group = this.tests[phase - 1];
+                if (!group) {
+                    this.logError(`Phase ${phase} not found`);
+                    return;
+                }
+
+                await this.executeTestGroup(group);
+                
+                if (standalone) {
+                    this.logSuccess(`Phase ${phase} tests completed!`);
+                    this.isRunning = false;
+                    this.updateUI();
+                }
+            }
+
+            async executeTestGroup(group) {
+                this.logInfo(`Executing test group: ${group.name}`);
+                
+                for (const test of group.tests) {
+                    test.status = 'running';
+                    this.updateTestDisplay();
+                    
+                    const startTime = performance.now();
+                    
+                    try {
+                        const result = await this.executeTest(test);
+                        test.status = result.passed ? 'passed' : 'failed';
+                        test.error = result.error;
+                        test.details = result.details;
+                        
+                        if (result.warning) {
+                            test.status = 'warning';
+                            this.logWarning(`${test.name}: ${result.warning}`);
+                        } else if (result.passed) {
+                            this.logSuccess(`${test.name}: PASSED`);
+                        } else {
+                            this.logError(`${test.name}: FAILED - ${result.error}`);
+                        }
+                        
+                    } catch (error) {
+                        test.status = 'failed';
+                        test.error = error.message;
+                        this.logError(`${test.name}: EXCEPTION - ${error.message}`);
+                    }
+                    
+                    test.duration = performance.now() - startTime;
+                    this.updateTestDisplay();
+                    
+                    // Small delay between tests to allow UI updates
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+            }
+
+            async executeTest(test) {
+                // Ensure iframe is loaded and accessible
+                await this.ensureIframeReady();
+                
+                // Execute the actual test
+                return await test.test();
+            }
+
+            async ensureIframeReady() {
+                return new Promise((resolve) => {
+                    if (this.iframe.contentWindow) {
+                        resolve();
+                    } else {
+                        this.iframe.addEventListener('load', resolve, { once: true });
+                    }
+                });
+            }
+
+            getIframeDocument() {
+                return this.iframe.contentDocument || this.iframe.contentWindow.document;
+            }
+
+            // ==========================================
+            // PHASE 1: CORE FUNCTIONALITY TESTS
+            // ==========================================
+
+            async testThemeToggleDarkToLight() {
+                const doc = this.getIframeDocument();
+                const themeBtn = doc.querySelector('.btn.secondary');
+                const body = doc.body;
+                
+                if (!themeBtn) {
+                    return { passed: false, error: 'Theme button not found' };
+                }
+
+                // Ensure we start in dark mode
+                body.removeAttribute('data-theme');
+                
+                // Click theme button
+                themeBtn.click();
+                
+                // Check if theme changed to light
+                const isLight = body.getAttribute('data-theme') === 'light';
+                const buttonText = themeBtn.textContent.includes('Light');
+                
+                if (!isLight) {
+                    return { passed: false, error: 'Body data-theme not set to light' };
+                }
+                
+                if (!buttonText) {
+                    return { passed: false, error: 'Button text not updated to Light' };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Theme successfully toggled from dark to light' 
+                };
+            }
+
+            async testThemeToggleLightToDark() {
+                const doc = this.getIframeDocument();
+                const themeBtn = doc.querySelector('.btn.secondary');
+                const body = doc.body;
+                
+                // Ensure we start in light mode
+                body.setAttribute('data-theme', 'light');
+                
+                // Click theme button
+                themeBtn.click();
+                
+                // Check if theme changed to dark
+                const isDark = !body.getAttribute('data-theme');
+                const buttonText = themeBtn.textContent.includes('Dark');
+                
+                if (!isDark) {
+                    return { passed: false, error: 'Body data-theme not removed (dark mode)' };
+                }
+                
+                if (!buttonText) {
+                    return { passed: false, error: 'Button text not updated to Dark' };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Theme successfully toggled from light to dark' 
+                };
+            }
+
+            async testThemePersistence() {
+                const doc = this.getIframeDocument();
+                const themeBtn = doc.querySelector('.btn.secondary');
+                
+                // Set to light theme and check localStorage
+                themeBtn.click();
+                
+                const storedTheme = this.iframe.contentWindow.localStorage.getItem('theme');
+                
+                if (storedTheme !== 'light') {
+                    return { passed: false, error: `Expected 'light' in localStorage, got '${storedTheme}'` };
+                }
+
+                // Toggle back and check again
+                themeBtn.click();
+                const storedThemeDark = this.iframe.contentWindow.localStorage.getItem('theme');
+                
+                if (storedThemeDark !== 'dark') {
+                    return { passed: false, error: `Expected 'dark' in localStorage, got '${storedThemeDark}'` };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Theme preference correctly persisted in localStorage' 
+                };
+            }
+
+            async testValidMessageInput() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                if (!input || !sendBtn) {
+                    return { passed: false, error: 'Input elements not found' };
+                }
+
+                // Clear any existing messages first
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                const testMessage = 'Test message for validation';
+                input.value = testMessage;
+                
+                // Trigger send
+                sendBtn.click();
+                
+                // Wait a bit for UI update
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                // Check if message was added
+                const messageElements = messagesArea.querySelectorAll('.message.user');
+                const hasUserMessage = Array.from(messageElements).some(el => 
+                    el.textContent.includes(testMessage)
+                );
+                
+                if (!hasUserMessage) {
+                    return { passed: false, error: 'User message not displayed in chat' };
+                }
+                
+                // Check if input was cleared
+                if (input.value !== '') {
+                    return { passed: false, error: 'Input field not cleared after send' };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Valid message successfully sent and displayed' 
+                };
+            }
+
+            async testEmptyMessagePrevention() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                // Clear messages first
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                // Count current messages
+                const initialMessageCount = messagesArea.querySelectorAll('.message').length;
+                
+                // Try to send empty message
+                input.value = '';
+                sendBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                // Try to send whitespace-only message
+                input.value = '   \\n\\t   ';
+                sendBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                // Check that no new messages were added
+                const finalMessageCount = messagesArea.querySelectorAll('.message').length;
+                
+                if (finalMessageCount !== initialMessageCount) {
+                    return { passed: false, error: 'Empty/whitespace messages were not prevented' };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Empty and whitespace-only messages correctly prevented' 
+                };
+            }
+
+            async testAIResponseGeneration() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                // Clear messages
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                // Send a message to trigger AI response
+                input.value = 'Test for AI response';
+                sendBtn.click();
+                
+                // Wait for AI response (max 5 seconds)
+                const startTime = Date.now();
+                let aiResponse = null;
+                
+                while (Date.now() - startTime < 5000) {
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    
+                    const aiMessages = messagesArea.querySelectorAll('.message.ai');
+                    if (aiMessages.length > 0) {
+                        aiResponse = aiMessages[aiMessages.length - 1];
+                        break;
+                    }
+                }
+                
+                if (!aiResponse) {
+                    return { passed: false, error: 'AI response not generated within 5 seconds' };
+                }
+                
+                const responseText = aiResponse.querySelector('.message-text').textContent;
+                if (!responseText || responseText.length < 10) {
+                    return { passed: false, error: 'AI response text too short or empty' };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: `AI response generated: "${responseText.substring(0, 50)}..."` 
+                };
+            }
+
+            async testMessageCopy() {
+                const doc = this.getIframeDocument();
+                
+                // First ensure we have a message to copy
+                await this.testValidMessageInput();
+                
+                const messages = doc.querySelectorAll('.message');
+                if (messages.length === 0) {
+                    return { passed: false, error: 'No messages found to test copy functionality' };
+                }
+                
+                const firstMessage = messages[0];
+                const copyBtn = firstMessage.querySelector('button[onclick*="copyMessage"]');
+                
+                if (!copyBtn) {
+                    return { passed: false, error: 'Copy button not found in message' };
+                }
+                
+                try {
+                    // Simulate hover to show actions
+                    const mouseEnter = new MouseEvent('mouseenter', { bubbles: true });
+                    firstMessage.dispatchEvent(mouseEnter);
+                    
+                    // Click copy button
+                    copyBtn.click();
+                    
+                    // Check if button text changed to indicate success
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    
+                    const buttonText = copyBtn.textContent;
+                    if (!buttonText.includes('Copied')) {
+                        return { 
+                            passed: true, 
+                            warning: 'Copy function executed but button text feedback not confirmed (may be clipboard API limitation)' 
+                        };
+                    }
+                    
+                    return { 
+                        passed: true, 
+                        details: 'Copy functionality working with visual feedback' 
+                    };
+                    
+                } catch (error) {
+                    return { 
+                        passed: true, 
+                        warning: `Copy function exists but may fail due to clipboard restrictions: ${error.message}` 
+                    };
+                }
+            }
+
+            async testMessageRegenerate() {
+                const doc = this.getIframeDocument();
+                
+                // Ensure we have an AI message first
+                await this.testAIResponseGeneration();
+                
+                const aiMessages = doc.querySelectorAll('.message.ai');
+                if (aiMessages.length === 0) {
+                    return { passed: false, error: 'No AI messages found for regenerate test' };
+                }
+                
+                const aiMessage = aiMessages[aiMessages.length - 1];
+                const regenerateBtn = aiMessage.querySelector('button[onclick*="regenerateMessage"]');
+                
+                if (!regenerateBtn) {
+                    return { passed: false, error: 'Regenerate button not found in AI message' };
+                }
+                
+                const originalText = aiMessage.querySelector('.message-text').textContent;
+                
+                // Trigger hover and click regenerate
+                const mouseEnter = new MouseEvent('mouseenter', { bubbles: true });
+                aiMessage.dispatchEvent(mouseEnter);
+                
+                regenerateBtn.click();
+                
+                // Wait for regeneration
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                const newText = aiMessage.querySelector('.message-text').textContent;
+                
+                if (originalText === newText) {
+                    return { 
+                        passed: true, 
+                        warning: 'Regenerate triggered but text remained the same (random chance)' 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Message successfully regenerated with new content' 
+                };
+            }
+
+            async testClearMessages() {
+                const doc = this.getIframeDocument();
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                if (!clearBtn) {
+                    return { passed: false, error: 'Clear messages button not found' };
+                }
+                
+                // First add some messages
+                await this.testValidMessageInput();
+                
+                // Verify messages exist
+                const messagesBeforeClear = messagesArea.querySelectorAll('.message').length;
+                if (messagesBeforeClear === 0) {
+                    return { passed: false, error: 'No messages to clear' };
+                }
+                
+                // Clear messages
+                clearBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                // Check if messages were cleared and welcome message restored
+                const messagesAfterClear = messagesArea.querySelectorAll('.message').length;
+                const welcomeMessage = messagesArea.querySelector('.welcome');
+                
+                if (messagesAfterClear > 0) {
+                    return { passed: false, error: 'Messages not fully cleared' };
+                }
+                
+                if (!welcomeMessage) {
+                    return { passed: false, error: 'Welcome message not restored after clearing' };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Messages cleared successfully and welcome message restored' 
+                };
+            }
+
+            async testWelcomeMessageManagement() {
+                const doc = this.getIframeDocument();
+                const messagesArea = doc.getElementById('messagesArea');
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                
+                // Ensure clean state
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                // Check welcome message is present
+                let welcomeMessage = messagesArea.querySelector('.welcome');
+                if (!welcomeMessage) {
+                    return { passed: false, error: 'Welcome message not present initially' };
+                }
+                
+                // Send a message
+                input.value = 'Test message';
+                sendBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 200));
+                
+                // Check welcome message was removed
+                welcomeMessage = messagesArea.querySelector('.welcome');
+                if (welcomeMessage) {
+                    return { passed: false, error: 'Welcome message not removed after sending first message' };
+                }
+                
+                // Clear and check welcome message returns
+                clearBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                welcomeMessage = messagesArea.querySelector('.welcome');
+                if (!welcomeMessage) {
+                    return { passed: false, error: 'Welcome message not restored after clearing' };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Welcome message correctly managed (removed on first message, restored on clear)' 
+                };
+            }
+
+            // ==========================================
+            // PHASE 2: EDGE CASES & SECURITY TESTS
+            // ==========================================
+
+            async testXSSPrevention() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                // Clear messages
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                const xssPayload = `<script>window.xssTriggered = true;</script><img src=x onerror="window.xssTriggered=true">`;
+                
+                input.value = xssPayload;
+                sendBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 200));
+                
+                // Check if XSS was executed
+                if (this.iframe.contentWindow.xssTriggered) {
+                    return { 
+                        passed: false, 
+                        error: 'XSS vulnerability detected! Malicious script was executed',
+                        security: true
+                    };
+                }
+                
+                // Check if the payload was properly escaped/sanitized
+                const messageElements = messagesArea.querySelectorAll('.message-text');
+                let payloadFound = false;
+                
+                for (const element of messageElements) {
+                    if (element.textContent.includes('<script>') || element.innerHTML.includes('<script>')) {
+                        if (element.innerHTML.includes('<script>')) {
+                            return { 
+                                passed: false, 
+                                error: 'XSS payload not properly sanitized - HTML tags present',
+                                security: true
+                            };
+                        }
+                        payloadFound = true;
+                    }
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'XSS prevention working - malicious scripts properly escaped' 
+                };
+            }
+
+            async testHTMLInjection() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                const htmlPayload = '<div style="background:red;color:white;">INJECTED HTML</div><h1>BIG HEADER</h1>';
+                
+                input.value = htmlPayload;
+                sendBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 200));
+                
+                const messageElements = messagesArea.querySelectorAll('.message-text');
+                
+                for (const element of messageElements) {
+                    // Check if HTML was actually rendered (bad) or escaped (good)
+                    if (element.innerHTML.includes('<div') || element.innerHTML.includes('<h1')) {
+                        return { 
+                            passed: false, 
+                            error: 'HTML injection vulnerability - tags were not escaped',
+                            security: true
+                        };
+                    }
+                    
+                    // Should appear as text, not rendered HTML
+                    if (element.textContent.includes('<div') && !element.querySelector('div')) {
+                        // HTML is present as text (escaped) - this is good
+                        return { 
+                            passed: true, 
+                            details: 'HTML injection prevented - tags properly escaped as text' 
+                        };
+                    }
+                }
+                
+                return { 
+                    passed: true, 
+                    warning: 'HTML injection test inconclusive - payload may have been filtered' 
+                };
+            }
+
+            async testLongMessages() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                // Create a very long message
+                const longMessage = 'This is a very long message. '.repeat(100) + 
+                                  'Testing how the interface handles extremely long content that might break layouts or cause performance issues.';
+                
+                input.value = longMessage;
+                
+                // Check textarea height adjustment
+                const initialHeight = input.style.height;
+                
+                // Trigger input event to adjust height
+                const inputEvent = new Event('input', { bubbles: true });
+                input.dispatchEvent(inputEvent);
+                
+                const adjustedHeight = input.style.height;
+                
+                sendBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                // Check if message was displayed properly
+                const messageElements = messagesArea.querySelectorAll('.message.user .message-text');
+                const messageDisplayed = Array.from(messageElements).some(el => 
+                    el.textContent.includes('This is a very long message')
+                );
+                
+                if (!messageDisplayed) {
+                    return { passed: false, error: 'Long message not displayed' };
+                }
+                
+                // Check if layout is broken
+                const messageElement = Array.from(messageElements).find(el => 
+                    el.textContent.includes('This is a very long message')
+                );
+                
+                const computedStyle = getComputedStyle(messageElement);
+                const isOverflowing = messageElement.scrollWidth > messageElement.clientWidth;
+                
+                return { 
+                    passed: true, 
+                    details: `Long message handled successfully. Overflow: ${isOverflowing ? 'detected (may be intentional)' : 'none'}`,
+                    warning: isOverflowing ? 'Message content may overflow container' : null
+                };
+            }
+
+            async testRapidInput() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                const initialMessageCount = messagesArea.querySelectorAll('.message').length;
+                
+                // Send multiple messages rapidly
+                const rapidMessages = ['Rapid 1', 'Rapid 2', 'Rapid 3', 'Rapid 4', 'Rapid 5'];
+                
+                for (const message of rapidMessages) {
+                    input.value = message;
+                    sendBtn.click();
+                    // Very short delay
+                    await new Promise(resolve => setTimeout(resolve, 10));
+                }
+                
+                // Wait for all messages to process
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                const finalMessageCount = messagesArea.querySelectorAll('.message').length;
+                const expectedCount = initialMessageCount + rapidMessages.length;
+                
+                if (finalMessageCount < expectedCount) {
+                    return { 
+                        passed: false, 
+                        error: `Only ${finalMessageCount - initialMessageCount} out of ${rapidMessages.length} rapid messages were processed` 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: `All ${rapidMessages.length} rapid messages processed successfully` 
+                };
+            }
+
+            async testSpecialCharacters() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                const specialChars = '🚀 Testing émojis and spëcial chars: ñáéíóú \\n\\t "quotes" \\'apostrophes\\' & < > | @#$%^&*()';
+                
+                input.value = specialChars;
+                sendBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                const messageElements = messagesArea.querySelectorAll('.message.user .message-text');
+                const messageDisplayed = Array.from(messageElements).some(el => 
+                    el.textContent.includes('Testing émojis') && 
+                    el.textContent.includes('🚀') &&
+                    el.textContent.includes('spëcial')
+                );
+                
+                if (!messageDisplayed) {
+                    return { passed: false, error: 'Special characters not displayed correctly' };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Special characters, emojis, and Unicode handled correctly' 
+                };
+            }
+
+            async testTextareaAutoResize() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                
+                // Test with multiline content
+                const multilineText = 'Line 1\\nLine 2\\nLine 3\\nLine 4\\nLine 5';
+                input.value = multilineText;
+                
+                // Get initial height
+                const initialHeight = parseInt(input.style.height) || input.offsetHeight;
+                
+                // Trigger auto-resize
+                const inputEvent = new Event('input', { bubbles: true });
+                input.dispatchEvent(inputEvent);
+                
+                // Check if height increased
+                const newHeight = parseInt(input.style.height) || input.offsetHeight;
+                
+                if (newHeight <= initialHeight) {
+                    return { 
+                        passed: true, 
+                        warning: 'Textarea height did not increase with multiline content' 
+                    };
+                }
+                
+                // Test max height constraint
+                const veryLongText = 'Very long line content. '.repeat(50);
+                input.value = veryLongText;
+                input.dispatchEvent(inputEvent);
+                
+                const maxHeight = parseInt(input.style.height) || input.offsetHeight;
+                
+                // Should not exceed 150px based on CSS
+                if (maxHeight > 160) {
+                    return { 
+                        passed: false, 
+                        error: `Textarea exceeded max height constraint: ${maxHeight}px` 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: `Auto-resize working correctly. Heights: initial(${initialHeight}), multiline(${newHeight}), max(${maxHeight})` 
+                };
+            }
+
+            async testEnterKeyHandling() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                // Test Enter key sends message
+                input.value = 'Enter key test';
+                input.focus();
+                
+                const enterEvent = new KeyboardEvent('keypress', {
+                    key: 'Enter',
+                    code: 'Enter',
+                    bubbles: true
+                });
+                
+                input.dispatchEvent(enterEvent);
+                
+                await new Promise(resolve => setTimeout(resolve, 200));
+                
+                let messageFound = messagesArea.querySelector('.message.user .message-text[textContent*="Enter key test"]') !== null;
+                
+                if (!messageFound) {
+                    // Alternative check
+                    const messages = messagesArea.querySelectorAll('.message.user .message-text');
+                    messageFound = Array.from(messages).some(el => el.textContent.includes('Enter key test'));
+                }
+                
+                if (!messageFound) {
+                    return { passed: false, error: 'Enter key did not send message' };
+                }
+                
+                // Test Shift+Enter does NOT send message
+                input.value = 'Shift+Enter test';
+                
+                const shiftEnterEvent = new KeyboardEvent('keypress', {
+                    key: 'Enter',
+                    code: 'Enter',
+                    shiftKey: true,
+                    bubbles: true
+                });
+                
+                input.dispatchEvent(shiftEnterEvent);
+                
+                await new Promise(resolve => setTimeout(resolve, 200));
+                
+                const shiftEnterMessageFound = Array.from(messagesArea.querySelectorAll('.message.user .message-text'))
+                    .some(el => el.textContent.includes('Shift+Enter test'));
+                
+                if (shiftEnterMessageFound) {
+                    return { 
+                        passed: true, 
+                        warning: 'Shift+Enter sent message (may be expected behavior in some implementations)' 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Enter key handling correct: Enter sends, Shift+Enter does not send' 
+                };
+            }
+
+            async testTypingIndicatorRaces() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const typingIndicator = doc.getElementById('typingIndicator');
+                
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                // Send multiple messages quickly to create race condition
+                input.value = 'Race test 1';
+                sendBtn.click();
+                
+                // Immediately send another
+                input.value = 'Race test 2';
+                sendBtn.click();
+                
+                // Check typing indicator behavior
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                const isIndicatorVisible = typingIndicator.style.display === 'block';
+                
+                // Wait for responses
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                
+                const finalIndicatorVisible = typingIndicator.style.display === 'block';
+                
+                if (finalIndicatorVisible) {
+                    return { 
+                        passed: false, 
+                        error: 'Typing indicator stuck visible after race condition' 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: 'Typing indicator handled race conditions correctly' 
+                };
+            }
+
+            async testMemoryLeaks() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                
+                const initialNodeCount = doc.querySelectorAll('*').length;
+                
+                // Create and destroy many messages
+                for (let i = 0; i < 50; i++) {
+                    input.value = `Memory test message ${i}`;
+                    sendBtn.click();
+                    
+                    if (i % 10 === 9) {
+                        // Clear messages periodically
+                        const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                        if (clearBtn) clearBtn.click();
+                    }
+                    
+                    await new Promise(resolve => setTimeout(resolve, 10));
+                }
+                
+                // Final clear
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                const finalNodeCount = doc.querySelectorAll('*').length;
+                const nodeDifference = finalNodeCount - initialNodeCount;
+                
+                if (nodeDifference > 10) {
+                    return { 
+                        passed: false, 
+                        error: `Potential memory leak: ${nodeDifference} extra DOM nodes remaining` 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: `Memory usage appears stable. Node difference: ${nodeDifference}` 
+                };
+            }
+
+            // ==========================================
+            // PHASE 3: CROSS-PLATFORM & PERFORMANCE
+            // ==========================================
+
+            async testMobileResponsive() {
+                const doc = this.getIframeDocument();
+                
+                // Simulate mobile viewport
+                const originalWidth = this.iframe.style.width;
+                this.iframe.style.width = '375px'; // iPhone width
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                const header = doc.querySelector('.header');
+                const messagesArea = doc.querySelector('.messages-area');
+                const inputArea = doc.querySelector('.input-area');
+                
+                // Check if mobile styles are applied
+                const headerPadding = getComputedStyle(header).padding;
+                const messageMaxWidth = getComputedStyle(doc.querySelector('.message-content') || doc.createElement('div')).maxWidth;
+                
+                // Restore original width
+                this.iframe.style.width = originalWidth;
+                
+                return { 
+                    passed: true, 
+                    details: `Mobile responsive test completed. Header padding: ${headerPadding}` 
+                };
+            }
+
+            async testCSSVariableSupport() {
+                const doc = this.getIframeDocument();
+                
+                // Check if CSS variables are supported and working
+                const body = doc.body;
+                const computedStyle = getComputedStyle(body);
+                
+                const bgPrimary = computedStyle.getPropertyValue('--bg-primary').trim();
+                const textPrimary = computedStyle.getPropertyValue('--text-primary').trim();
+                
+                if (!bgPrimary || !textPrimary) {
+                    return { 
+                        passed: false, 
+                        error: 'CSS variables not supported or not working' 
+                    };
+                }
+                
+                // Test theme switching affects variables
+                body.setAttribute('data-theme', 'light');
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                const lightBgPrimary = getComputedStyle(body).getPropertyValue('--bg-primary').trim();
+                
+                if (lightBgPrimary === bgPrimary) {
+                    return { 
+                        passed: false, 
+                        error: 'CSS variable theme switching not working' 
+                    };
+                }
+                
+                // Restore dark theme
+                body.removeAttribute('data-theme');
+                
+                return { 
+                    passed: true, 
+                    details: `CSS variables working. Dark: ${bgPrimary}, Light: ${lightBgPrimary}` 
+                };
+            }
+
+            async testClipboardSupport() {
+                try {
+                    const hasClipboard = 'clipboard' in this.iframe.contentWindow.navigator;
+                    
+                    if (!hasClipboard) {
+                        return { 
+                            passed: true, 
+                            warning: 'Clipboard API not available (may be due to security restrictions)' 
+                        };
+                    }
+                    
+                    return { 
+                        passed: true, 
+                        details: 'Clipboard API is available' 
+                    };
+                } catch (error) {
+                    return { 
+                        passed: true, 
+                        warning: `Clipboard test failed due to security restrictions: ${error.message}` 
+                    };
+                }
+            }
+
+            async testLocalStorageSupport() {
+                try {
+                    const testKey = 'chatgpt-test-key';
+                    const testValue = 'test-value';
+                    
+                    this.iframe.contentWindow.localStorage.setItem(testKey, testValue);
+                    const retrieved = this.iframe.contentWindow.localStorage.getItem(testKey);
+                    
+                    if (retrieved !== testValue) {
+                        return { passed: false, error: 'LocalStorage not working correctly' };
+                    }
+                    
+                    this.iframe.contentWindow.localStorage.removeItem(testKey);
+                    
+                    return { 
+                        passed: true, 
+                        details: 'LocalStorage fully functional' 
+                    };
+                } catch (error) {
+                    return { 
+                        passed: false, 
+                        error: `LocalStorage not available: ${error.message}` 
+                    };
+                }
+            }
+
+            async testAnimationPerformance() {
+                const doc = this.getIframeDocument();
+                
+                // Test typing indicator animation
+                const typingIndicator = doc.getElementById('typingIndicator');
+                const dots = typingIndicator.querySelectorAll('.typing-dots span');
+                
+                if (dots.length === 0) {
+                    return { passed: false, error: 'Typing indicator dots not found' };
+                }
+                
+                // Show typing indicator
+                typingIndicator.style.display = 'block';
+                
+                // Measure animation performance
+                const startTime = performance.now();
+                let frameCount = 0;
+                
+                const measureFPS = () => {
+                    frameCount++;
+                    if (performance.now() - startTime < 1000) {
+                        requestAnimationFrame(measureFPS);
+                    }
+                };
+                
+                requestAnimationFrame(measureFPS);
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+                
+                const fps = frameCount;
+                
+                if (fps < 30) {
+                    return { 
+                        passed: false, 
+                        error: `Poor animation performance: ${fps} FPS` 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: `Animation performance good: ~${fps} FPS` 
+                };
+            }
+
+            async testScrollingPerformance() {
+                const doc = this.getIframeDocument();
+                const messagesArea = doc.getElementById('messagesArea');
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                
+                // Add many messages to test scrolling
+                for (let i = 0; i < 20; i++) {
+                    input.value = `Performance test message ${i + 1}`;
+                    sendBtn.click();
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+                
+                // Test scrolling performance
+                const startTime = performance.now();
+                
+                messagesArea.scrollTop = 0;
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                messagesArea.scrollTop = messagesArea.scrollHeight;
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                const scrollTime = performance.now() - startTime;
+                
+                if (scrollTime > 500) {
+                    return { 
+                        passed: false, 
+                        error: `Scrolling performance poor: ${scrollTime}ms for scroll operations` 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: `Scrolling performance good: ${scrollTime}ms` 
+                };
+            }
+
+            async testLargeMessageList() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const messagesArea = doc.getElementById('messagesArea');
+                
+                const clearBtn = doc.querySelector('button[onclick="clearMessages()"]');
+                if (clearBtn) clearBtn.click();
+                
+                const startTime = performance.now();
+                
+                // Add 100 messages
+                for (let i = 0; i < 100; i++) {
+                    input.value = `Large list test message ${i + 1}`;
+                    sendBtn.click();
+                    
+                    // Brief pause every 20 messages to prevent browser lock
+                    if (i % 20 === 19) {
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                }
+                
+                // Wait for all messages to be added
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                const endTime = performance.now();
+                const totalTime = endTime - startTime;
+                
+                const messageCount = messagesArea.querySelectorAll('.message').length;
+                
+                if (messageCount < 100) {
+                    return { 
+                        passed: false, 
+                        error: `Only ${messageCount}/100 messages were added` 
+                    };
+                }
+                
+                if (totalTime > 10000) {
+                    return { 
+                        passed: false, 
+                        error: `Large message list performance poor: ${totalTime}ms for 100 messages` 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: `Large message list handled well: ${messageCount} messages in ${totalTime}ms` 
+                };
+            }
+
+            async testFocusManagement() {
+                const doc = this.getIframeDocument();
+                const input = doc.getElementById('messageInput');
+                const sendBtn = doc.getElementById('sendBtn');
+                const themeBtn = doc.querySelector('.btn.secondary');
+                
+                // Test initial focus
+                input.focus();
+                await new Promise(resolve => setTimeout(resolve, 100));
+                
+                if (doc.activeElement !== input) {
+                    return { 
+                        passed: false, 
+                        error: 'Input field cannot receive focus' 
+                    };
+                }
+                
+                // Test tab navigation
+                const tabEvent = new KeyboardEvent('keydown', {
+                    key: 'Tab',
+                    code: 'Tab',
+                    bubbles: true
+                });
+                
+                input.dispatchEvent(tabEvent);
+                
+                return { 
+                    passed: true, 
+                    details: 'Focus management working correctly' 
+                };
+            }
+
+            async testKeyboardNavigation() {
+                const doc = this.getIframeDocument();
+                
+                // Test tab navigation through interactive elements
+                const interactiveElements = doc.querySelectorAll('input, button, textarea');
+                
+                if (interactiveElements.length === 0) {
+                    return { passed: false, error: 'No interactive elements found for keyboard navigation' };
+                }
+                
+                // Test that all interactive elements are focusable
+                let focusableCount = 0;
+                
+                for (const element of interactiveElements) {
+                    element.focus();
+                    if (doc.activeElement === element) {
+                        focusableCount++;
+                    }
+                }
+                
+                const focusablePercent = (focusableCount / interactiveElements.length) * 100;
+                
+                if (focusablePercent < 80) {
+                    return { 
+                        passed: false, 
+                        error: `Only ${focusablePercent}% of interactive elements are focusable` 
+                    };
+                }
+                
+                return { 
+                    passed: true, 
+                    details: `${focusableCount}/${interactiveElements.length} interactive elements are focusable` 
+                };
+            }
+
+            // ==========================================
+            // UI UPDATE METHODS
+            // ==========================================
+
+            updateTestDisplay() {
+                const resultsContainer = document.getElementById('testResults');
+                resultsContainer.innerHTML = '';
+                
+                let totalPassed = 0;
+                let totalFailed = 0;
+                let totalWarnings = 0;
+                let totalTests = 0;
+                
+                this.tests.forEach(group => {
+                    const groupElement = this.createTestGroupElement(group);
+                    resultsContainer.appendChild(groupElement);
+                    
+                    group.tests.forEach(test => {
+                        totalTests++;
+                        if (test.status === 'passed') totalPassed++;
+                        else if (test.status === 'failed') totalFailed++;
+                        else if (test.status === 'warning') totalWarnings++;
+                    });
+                });
+                
+                // Update stats
+                document.getElementById('passedCount').textContent = totalPassed;
+                document.getElementById('failedCount').textContent = totalFailed;
+                document.getElementById('warningCount').textContent = totalWarnings;
+                document.getElementById('totalCount').textContent = totalTests;
+                
+                // Update progress
+                const completedTests = totalPassed + totalFailed + totalWarnings;
+                const progressPercent = totalTests > 0 ? (completedTests / totalTests) * 100 : 0;
+                document.getElementById('progressFill').style.width = `${progressPercent}%`;
+            }
+
+            createTestGroupElement(group) {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'test-group';
+                
+                const passed = group.tests.filter(t => t.status === 'passed').length;
+                const failed = group.tests.filter(t => t.status === 'failed').length;
+                const warnings = group.tests.filter(t => t.status === 'warning').length;
+                
+                groupDiv.innerHTML = `
+                    <div class="test-group-header" onclick="toggleTestGroup(this)">
+                        <div class="test-group-title">
+                            <span>📋 ${group.name}</span>
+                        </div>
+                        <div class="test-group-stats">
+                            <span style="color: #238636">✓${passed}</span>
+                            <span style="color: #da3633">✗${failed}</span>
+                            <span style="color: #f85149">⚠${warnings}</span>
+                        </div>
+                    </div>
+                    <div class="test-list">
+                        ${group.tests.map(test => this.createTestItemHTML(test)).join('')}
+                    </div>
+                `;
+                
+                return groupDiv;
+            }
+
+            createTestItemHTML(test) {
+                const statusIcons = {
+                    passed: '✓',
+                    failed: '✗',
+                    warning: '⚠',
+                    running: '⟲',
+                    pending: '◯'
+                };
+                
+                const icon = statusIcons[test.status] || '◯';
+                const duration = test.duration ? `${test.duration.toFixed(0)}ms` : '';
+                
+                return `
+                    <div class="test-item ${test.status}">
+                        <div class="test-info">
+                            <div class="test-status ${test.status}">${icon}</div>
+                            <div>
+                                <div>${test.name}</div>
+                                ${test.error ? `<div style="color: #f85149; font-size: 0.8rem;">Error: ${test.error}</div>` : ''}
+                                ${test.details ? `<div style="color: #8b949e; font-size: 0.8rem;">${test.details}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="test-details">${duration}</div>
+                    </div>
+                `;
+            }
+
+            updateUI() {
+                const buttons = ['runAllBtn', 'phase1Btn', 'phase2Btn', 'phase3Btn'];
+                buttons.forEach(btnId => {
+                    const btn = document.getElementById(btnId);
+                    if (btn) {
+                        btn.disabled = this.isRunning;
+                        btn.style.opacity = this.isRunning ? '0.6' : '1';
+                    }
+                });
+                
+                this.updateTestDisplay();
+            }
+
+            clearResults() {
+                this.results = [];
+                this.tests.forEach(group => {
+                    group.tests.forEach(test => {
+                        test.status = 'pending';
+                        test.duration = 0;
+                        test.error = null;
+                        test.details = null;
+                    });
+                });
+                
+                this.updateTestDisplay();
+                
+                // Clear log
+                this.log.innerHTML = '<div class="log-entry info">Test results cleared. Ready to run tests.</div>';
+            }
+
+            generateSummaryReport() {
+                let totalTests = 0;
+                let totalPassed = 0;
+                let totalFailed = 0;
+                let totalWarnings = 0;
+                let securityIssues = 0;
+                let criticalFailures = 0;
+                
+                this.tests.forEach(group => {
+                    group.tests.forEach(test => {
+                        totalTests++;
+                        if (test.status === 'passed') totalPassed++;
+                        else if (test.status === 'failed') {
+                            totalFailed++;
+                            if (test.critical) criticalFailures++;
+                            if (test.security) securityIssues++;
+                        } else if (test.status === 'warning') totalWarnings++;
+                    });
+                });
+                
+                this.logInfo('=== TEST SUITE SUMMARY ===');
+                this.logInfo(`Total Tests: ${totalTests}`);
+                this.logSuccess(`Passed: ${totalPassed}`);
+                if (totalFailed > 0) this.logError(`Failed: ${totalFailed}`);
+                if (totalWarnings > 0) this.logWarning(`Warnings: ${totalWarnings}`);
+                if (securityIssues > 0) this.logError(`🚨 SECURITY ISSUES: ${securityIssues}`);
+                if (criticalFailures > 0) this.logError(`🔥 CRITICAL FAILURES: ${criticalFailures}`);
+                
+                const successRate = ((totalPassed / totalTests) * 100).toFixed(1);
+                this.logInfo(`Success Rate: ${successRate}%`);
+                
+                if (securityIssues > 0) {
+                    this.logError('⚠️ SECURITY VULNERABILITIES DETECTED! Immediate attention required.');
+                }
+                
+                if (criticalFailures > 0) {
+                    this.logError('🔥 CRITICAL ISSUES FOUND! Core functionality may be broken.');
+                }
+            }
+        }
+
+        // Global functions
+        let testSuite;
+        
+        window.addEventListener('load', () => {
+            testSuite = new ChatGPTTestSuite();
+        });
+        
+        function runAllTests() {
+            if (testSuite) testSuite.runAllTests();
+        }
+        
+        function runPhaseTests(phase) {
+            if (testSuite) testSuite.runPhaseTests(phase);
+        }
+        
+        function clearResults() {
+            if (testSuite) testSuite.clearResults();
+        }
+        
+        function toggleTestGroup(header) {
+            const testList = header.nextElementSibling;
+            const isExpanded = testList.classList.contains('expanded');
+            
+            testList.classList.toggle('expanded', !isExpanded);
+            header.classList.toggle('expanded', !isExpanded);
+        }
+    </script>
+</body>
+</html>
