@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ball Catcher - Stripe Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Stripe Color System */
+            --stripe-gray-0: #FAFCFC;
+            --stripe-gray-1: #F6F9FC;
+            --stripe-gray-2: #E3E8EE;
+            --stripe-gray-3: #CDD7E7;
+            --stripe-gray-4: #9BA7C3;
+            --stripe-gray-5: #6B7794;
+            --stripe-gray-6: #4B5472;
+            --stripe-gray-7: #364861;
+            --stripe-gray-8: #293241;
+            --stripe-gray-9: #2B2E44;
+            
+            --stripe-blue-0: #F5FCFF;
+            --stripe-blue-1: #E6F7FF;
+            --stripe-blue-2: #BAE7FF;
+            --stripe-blue-3: #7DD3FC;
+            --stripe-blue-4: #38BDF8;
+            --stripe-blue-5: #0EA5E9;
+            --stripe-blue-6: #0284C7;
+            --stripe-blue-7: #0369A1;
+            --stripe-blue-8: #075985;
+            --stripe-blue-9: #152041;
+            
+            --stripe-emerald-0: #F2FEEE;
+            --stripe-emerald-1: #DCFCE7;
+            --stripe-emerald-2: #BBF7D0;
+            --stripe-emerald-3: #86EFAC;
+            --stripe-emerald-4: #4ADE80;
+            --stripe-emerald-5: #22C55E;
+            --stripe-emerald-6: #16A34A;
+            --stripe-emerald-7: #15803D;
+            --stripe-emerald-8: #166534;
+            --stripe-emerald-9: #0A2627;
+            
+            --stripe-orange-0: #FBF9EA;
+            --stripe-orange-1: #FEF3C7;
+            --stripe-orange-2: #FED7AA;
+            --stripe-orange-3: #FDBA74;
+            --stripe-orange-4: #FB923C;
+            --stripe-orange-5: #F97316;
+            --stripe-orange-6: #EA580C;
+            --stripe-orange-7: #C2410C;
+            --stripe-orange-8: #9A3412;
+            --stripe-orange-9: #361206;
+            
+            --stripe-cerise-0: #FEF7F4;
+            --stripe-cerise-1: #FDF2F8;
+            --stripe-cerise-2: #FCE7F3;
+            --stripe-cerise-3: #F9A8D4;
+            --stripe-cerise-4: #F472B6;
+            --stripe-cerise-5: #EC4899;
+            --stripe-cerise-6: #DB2777;
+            --stripe-cerise-7: #BE185D;
+            --stripe-cerise-8: #9D174D;
+            --stripe-cerise-9: #3B0427;
+
+            /* Stripe Typography */
+            --stripe-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            --stripe-font-size-xs: 0.75rem;
+            --stripe-font-size-sm: 0.875rem;
+            --stripe-font-size-base: 1rem;
+            --stripe-font-size-lg: 1.125rem;
+            --stripe-font-size-xl: 1.25rem;
+            --stripe-font-size-2xl: 1.5rem;
+            --stripe-font-size-3xl: 1.875rem;
+            --stripe-font-size-4xl: 2.25rem;
+
+            /* Stripe Spacing */
+            --stripe-spacing-unit: 8px;
+            --stripe-border-radius: 6px;
+            --stripe-border-radius-lg: 12px;
+        }
+
+        body {
+            font-family: var(--stripe-font-family);
+            background: linear-gradient(135deg, var(--stripe-gray-0) 0%, var(--stripe-blue-0) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: calc(var(--stripe-spacing-unit) * 3);
+            color: var(--stripe-gray-8);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: calc(var(--stripe-spacing-unit) * 4);
+        }
+
+        .title {
+            font-size: var(--stripe-font-size-4xl);
+            font-weight: 700;
+            color: var(--stripe-gray-9);
+            margin-bottom: calc(var(--stripe-spacing-unit) * 1);
+            background: linear-gradient(135deg, var(--stripe-blue-6), var(--stripe-emerald-6));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: var(--stripe-font-size-lg);
+            color: var(--stripe-gray-6);
+            font-weight: 400;
+        }
+
+        .game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: var(--stripe-gray-0);
+            border: 2px solid var(--stripe-gray-2);
+            border-radius: var(--stripe-border-radius-lg);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        .hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(180deg, var(--stripe-gray-0) 0%, rgba(250, 252, 252, 0.9) 100%);
+            border-bottom: 1px solid var(--stripe-gray-2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 calc(var(--stripe-spacing-unit) * 3);
+            backdrop-filter: blur(10px);
+        }
+
+        .hud-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hud-label {
+            font-size: var(--stripe-font-size-sm);
+            color: var(--stripe-gray-6);
+            font-weight: 500;
+            margin-bottom: calc(var(--stripe-spacing-unit) * 0.5);
+        }
+
+        .hud-value {
+            font-size: var(--stripe-font-size-2xl);
+            font-weight: 700;
+            color: var(--stripe-gray-9);
+        }
+
+        .score .hud-value {
+            color: var(--stripe-blue-6);
+        }
+
+        .lives .hud-value {
+            color: var(--stripe-emerald-6);
+        }
+
+        .level .hud-value {
+            color: var(--stripe-orange-6);
+        }
+
+        .game-area {
+            position: absolute;
+            top: 80px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+        }
+
+        .player {
+            position: absolute;
+            width: 120px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--stripe-blue-5), var(--stripe-blue-6));
+            border-radius: calc(var(--stripe-border-radius) * 2);
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+            transition: all 0.1s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        .ball {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.05s linear;
+        }
+
+        .ball.good {
+            background: linear-gradient(135deg, var(--stripe-emerald-4), var(--stripe-emerald-6));
+        }
+
+        .ball.bad {
+            background: linear-gradient(135deg, var(--stripe-cerise-4), var(--stripe-cerise-6));
+        }
+
+        .ball.bonus {
+            background: linear-gradient(135deg, var(--stripe-orange-4), var(--stripe-orange-6));
+            animation: pulse 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); box-shadow: 0 6px 16px rgba(249, 115, 22, 0.4); }
+        }
+
+        .controls {
+            margin-top: calc(var(--stripe-spacing-unit) * 3);
+            text-align: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: calc(var(--stripe-spacing-unit) * 1.5) calc(var(--stripe-spacing-unit) * 3);
+            border: none;
+            border-radius: var(--stripe-border-radius);
+            font-family: var(--stripe-font-family);
+            font-size: var(--stripe-font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+            text-decoration: none;
+            margin: 0 calc(var(--stripe-spacing-unit) * 1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--stripe-blue-5), var(--stripe-blue-6));
+            color: white;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--stripe-gray-1);
+            color: var(--stripe-gray-8);
+            border: 2px solid var(--stripe-gray-2);
+        }
+
+        .btn-secondary:hover {
+            background: var(--stripe-gray-2);
+            border-color: var(--stripe-gray-3);
+            transform: translateY(-1px);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: var(--stripe-gray-0);
+            padding: calc(var(--stripe-spacing-unit) * 4);
+            border-radius: var(--stripe-border-radius-lg);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 2px solid var(--stripe-gray-2);
+            z-index: 100;
+        }
+
+        .game-over h2 {
+            font-size: var(--stripe-font-size-3xl);
+            color: var(--stripe-gray-9);
+            margin-bottom: calc(var(--stripe-spacing-unit) * 2);
+        }
+
+        .game-over p {
+            font-size: var(--stripe-font-size-lg);
+            color: var(--stripe-gray-6);
+            margin-bottom: calc(var(--stripe-spacing-unit) * 3);
+        }
+
+        .instructions {
+            margin-top: calc(var(--stripe-spacing-unit) * 3);
+            text-align: center;
+            color: var(--stripe-gray-6);
+            font-size: var(--stripe-font-size-sm);
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        @media (max-width: 900px) {
+            .game-container {
+                width: 90vw;
+                height: 70vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header fade-in">
+        <h1 class="title">Ball Catcher</h1>
+        <p class="subtitle">Catch the good balls, avoid the bad ones</p>
+    </div>
+
+    <div class="game-container fade-in">
+        <div class="hud">
+            <div class="hud-item score">
+                <div class="hud-label">Score</div>
+                <div class="hud-value" id="score">0</div>
+            </div>
+            <div class="hud-item lives">
+                <div class="hud-label">Lives</div>
+                <div class="hud-value" id="lives">3</div>
+            </div>
+            <div class="hud-item level">
+                <div class="hud-label">Level</div>
+                <div class="hud-value" id="level">1</div>
+            </div>
+        </div>
+        
+        <div class="game-area" id="gameArea">
+            <div class="player" id="player"></div>
+        </div>
+    </div>
+
+    <div class="controls fade-in">
+        <button class="btn btn-primary" id="startBtn">Start Game</button>
+        <button class="btn btn-secondary" id="pauseBtn" style="display: none;">Pause</button>
+    </div>
+
+    <div class="instructions fade-in">
+        <p>Use arrow keys or A/D to move • Green balls = +10 points • Red balls = -1 life • Orange balls = +50 points</p>
+    </div>
+
+    <script>
+        class BallCatcherGame {
+            constructor() {
+                this.gameArea = document.getElementById('gameArea');
+                this.player = document.getElementById('player');
+                this.scoreEl = document.getElementById('score');
+                this.livesEl = document.getElementById('lives');
+                this.levelEl = document.getElementById('level');
+                this.startBtn = document.getElementById('startBtn');
+                this.pauseBtn = document.getElementById('pauseBtn');
+                
+                this.gameState = {
+                    isRunning: false,
+                    isPaused: false,
+                    score: 0,
+                    lives: 3,
+                    level: 1,
+                    playerX: 340,
+                    balls: [],
+                    ballSpeed: 2,
+                    spawnRate: 0.02
+                };
+
+                this.keys = {};
+                this.animationId = null;
+                
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.updateHUD();
+                this.updatePlayerPosition();
+            }
+
+            setupEventListeners() {
+                this.startBtn.addEventListener('click', () => this.startGame());
+                this.pauseBtn.addEventListener('click', () => this.togglePause());
+                
+                document.addEventListener('keydown', (e) => {
+                    this.keys[e.key] = true;
+                    if (e.key === ' ') {
+                        e.preventDefault();
+                        if (!this.gameState.isRunning) {
+                            this.startGame();
+                        } else {
+                            this.togglePause();
+                        }
+                    }
+                });
+                
+                document.addEventListener('keyup', (e) => {
+                    this.keys[e.key] = false;
+                });
+            }
+
+            startGame() {
+                if (this.gameState.isRunning) return;
+                
+                this.gameState = {
+                    isRunning: true,
+                    isPaused: false,
+                    score: 0,
+                    lives: 3,
+                    level: 1,
+                    playerX: 340,
+                    balls: [],
+                    ballSpeed: 2,
+                    spawnRate: 0.02
+                };
+                
+                this.updateHUD();
+                this.startBtn.style.display = 'none';
+                this.pauseBtn.style.display = 'inline-flex';
+                this.removeGameOverScreen();
+                this.gameLoop();
+            }
+
+            togglePause() {
+                if (!this.gameState.isRunning) return;
+                
+                this.gameState.isPaused = !this.gameState.isPaused;
+                this.pauseBtn.textContent = this.gameState.isPaused ? 'Resume' : 'Pause';
+                
+                if (!this.gameState.isPaused) {
+                    this.gameLoop();
+                }
+            }
+
+            gameLoop() {
+                if (!this.gameState.isRunning || this.gameState.isPaused) return;
+                
+                this.handleInput();
+                this.spawnBalls();
+                this.updateBalls();
+                this.checkCollisions();
+                this.updateLevel();
+                
+                this.animationId = requestAnimationFrame(() => this.gameLoop());
+            }
+
+            handleInput() {
+                const moveSpeed = 6;
+                const gameAreaWidth = this.gameArea.offsetWidth;
+                const playerWidth = 120;
+                
+                if (this.keys['ArrowLeft'] || this.keys['a'] || this.keys['A']) {
+                    this.gameState.playerX = Math.max(0, this.gameState.playerX - moveSpeed);
+                }
+                if (this.keys['ArrowRight'] || this.keys['d'] || this.keys['D']) {
+                    this.gameState.playerX = Math.min(gameAreaWidth - playerWidth, this.gameState.playerX + moveSpeed);
+                }
+                
+                this.updatePlayerPosition();
+            }
+
+            updatePlayerPosition() {
+                this.player.style.left = this.gameState.playerX + 'px';
+            }
+
+            spawnBalls() {
+                if (Math.random() < this.gameState.spawnRate) {
+                    const ball = {
+                        x: Math.random() * (this.gameArea.offsetWidth - 30),
+                        y: -30,
+                        type: this.getBallType(),
+                        element: null
+                    };
+                    
+                    ball.element = this.createBallElement(ball);
+                    this.gameArea.appendChild(ball.element);
+                    this.gameState.balls.push(ball);
+                }
+            }
+
+            getBallType() {
+                const rand = Math.random();
+                if (rand < 0.7) return 'good';
+                if (rand < 0.9) return 'bad';
+                return 'bonus';
+            }
+
+            createBallElement(ball) {
+                const element = document.createElement('div');
+                element.className = `ball ${ball.type}`;
+                element.style.left = ball.x + 'px';
+                element.style.top = ball.y + 'px';
+                return element;
+            }
+
+            updateBalls() {
+                this.gameState.balls = this.gameState.balls.filter(ball => {
+                    ball.y += this.gameState.ballSpeed;
+                    ball.element.style.top = ball.y + 'px';
+                    
+                    if (ball.y > this.gameArea.offsetHeight) {
+                        ball.element.remove();
+                        return false;
+                    }
+                    return true;
+                });
+            }
+
+            checkCollisions() {
+                const playerRect = {
+                    left: this.gameState.playerX,
+                    right: this.gameState.playerX + 120,
+                    top: this.gameArea.offsetHeight - 50,
+                    bottom: this.gameArea.offsetHeight - 30
+                };
+
+                this.gameState.balls = this.gameState.balls.filter(ball => {
+                    const ballRect = {
+                        left: ball.x,
+                        right: ball.x + 30,
+                        top: ball.y,
+                        bottom: ball.y + 30
+                    };
+
+                    if (this.isColliding(playerRect, ballRect)) {
+                        this.handleBallCatch(ball);
+                        ball.element.remove();
+                        return false;
+                    }
+                    return true;
+                });
+            }
+
+            isColliding(rect1, rect2) {
+                return rect1.left < rect2.right &&
+                       rect1.right > rect2.left &&
+                       rect1.top < rect2.bottom &&
+                       rect1.bottom > rect2.top;
+            }
+
+            handleBallCatch(ball) {
+                switch (ball.type) {
+                    case 'good':
+                        this.gameState.score += 10;
+                        break;
+                    case 'bad':
+                        this.gameState.lives -= 1;
+                        if (this.gameState.lives <= 0) {
+                            this.endGame();
+                        }
+                        break;
+                    case 'bonus':
+                        this.gameState.score += 50;
+                        break;
+                }
+                this.updateHUD();
+            }
+
+            updateLevel() {
+                const newLevel = Math.floor(this.gameState.score / 100) + 1;
+                if (newLevel > this.gameState.level) {
+                    this.gameState.level = newLevel;
+                    this.gameState.ballSpeed += 0.5;
+                    this.gameState.spawnRate += 0.005;
+                    this.updateHUD();
+                }
+            }
+
+            updateHUD() {
+                this.scoreEl.textContent = this.gameState.score;
+                this.livesEl.textContent = this.gameState.lives;
+                this.levelEl.textContent = this.gameState.level;
+            }
+
+            endGame() {
+                this.gameState.isRunning = false;
+                cancelAnimationFrame(this.animationId);
+                
+                this.startBtn.style.display = 'inline-flex';
+                this.startBtn.textContent = 'Play Again';
+                this.pauseBtn.style.display = 'none';
+                
+                this.showGameOverScreen();
+                this.clearBalls();
+            }
+
+            showGameOverScreen() {
+                const gameOver = document.createElement('div');
+                gameOver.className = 'game-over';
+                gameOver.innerHTML = `
+                    <h2>Game Over</h2>
+                    <p>Final Score: ${this.gameState.score}</p>
+                    <p>Level Reached: ${this.gameState.level}</p>
+                `;
+                this.gameArea.appendChild(gameOver);
+            }
+
+            removeGameOverScreen() {
+                const gameOver = this.gameArea.querySelector('.game-over');
+                if (gameOver) {
+                    gameOver.remove();
+                }
+            }
+
+            clearBalls() {
+                this.gameState.balls.forEach(ball => ball.element.remove());
+                this.gameState.balls = [];
+            }
+        }
+
+        // Initialize game when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new BallCatcherGame();
+        });
+    </script>
+</body>
+</html>
