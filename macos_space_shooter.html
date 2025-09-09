@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Shooter - Stripe Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Stripe Color System */
+            --stripe-gray-0: #FAFCFC;
+            --stripe-gray-1: #F6F9FC;
+            --stripe-gray-2: #E3E8EE;
+            --stripe-gray-3: #CDD7E7;
+            --stripe-gray-4: #9BA7C3;
+            --stripe-gray-5: #6B7794;
+            --stripe-gray-6: #4B5472;
+            --stripe-gray-7: #364861;
+            --stripe-gray-8: #293241;
+            --stripe-gray-9: #2B2E44;
+            
+            --stripe-blue-0: #F5FCFF;
+            --stripe-blue-1: #E6F7FF;
+            --stripe-blue-2: #BAE7FF;
+            --stripe-blue-3: #7DD3FC;
+            --stripe-blue-4: #38BDF8;
+            --stripe-blue-5: #0EA5E9;
+            --stripe-blue-6: #0284C7;
+            --stripe-blue-7: #0369A1;
+            --stripe-blue-8: #075985;
+            --stripe-blue-9: #152041;
+            
+            --stripe-emerald-0: #F2FEEE;
+            --stripe-emerald-1: #DCFCE7;
+            --stripe-emerald-2: #BBF7D0;
+            --stripe-emerald-3: #86EFAC;
+            --stripe-emerald-4: #4ADE80;
+            --stripe-emerald-5: #22C55E;
+            --stripe-emerald-6: #16A34A;
+            --stripe-emerald-7: #15803D;
+            --stripe-emerald-8: #166534;
+            --stripe-emerald-9: #0A2627;
+            
+            --stripe-purple-0: #FEF7FF;
+            --stripe-purple-1: #FAF5FF;
+            --stripe-purple-2: #F3E8FF;
+            --stripe-purple-3: #E9D5FF;
+            --stripe-purple-4: #C4B5FD;
+            --stripe-purple-5: #A78BFA;
+            --stripe-purple-6: #8B5CF6;
+            --stripe-purple-7: #7C3AED;
+            --stripe-purple-8: #6D28D9;
+            --stripe-purple-9: #2A0D53;
+            
+            --stripe-orange-0: #FBF9EA;
+            --stripe-orange-1: #FEF3C7;
+            --stripe-orange-2: #FED7AA;
+            --stripe-orange-3: #FDBA74;
+            --stripe-orange-4: #FB923C;
+            --stripe-orange-5: #F97316;
+            --stripe-orange-6: #EA580C;
+            --stripe-orange-7: #C2410C;
+            --stripe-orange-8: #9A3412;
+            --stripe-orange-9: #361206;
+
+            --stripe-cerise-0: #FEF7F4;
+            --stripe-cerise-1: #FDF2F8;
+            --stripe-cerise-2: #FCE7F3;
+            --stripe-cerise-3: #F9A8D4;
+            --stripe-cerise-4: #F472B6;
+            --stripe-cerise-5: #EC4899;
+            --stripe-cerise-6: #DB2777;
+            --stripe-cerise-7: #BE185D;
+            --stripe-cerise-8: #9D174D;
+            --stripe-cerise-9: #3B0427;
+
+            /* Stripe Typography */
+            --stripe-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            --stripe-font-size-xs: 0.75rem;
+            --stripe-font-size-sm: 0.875rem;
+            --stripe-font-size-base: 1rem;
+            --stripe-font-size-lg: 1.125rem;
+            --stripe-font-size-xl: 1.25rem;
+            --stripe-font-size-2xl: 1.5rem;
+            --stripe-font-size-3xl: 1.875rem;
+            --stripe-font-size-4xl: 2.25rem;
+
+            /* Stripe Spacing */
+            --stripe-spacing-unit: 8px;
+            --stripe-border-radius: 6px;
+            --stripe-border-radius-lg: 12px;
+        }
+
+        body {
+            font-family: var(--stripe-font-family);
+            background: radial-gradient(ellipse at center, var(--stripe-gray-9) 0%, var(--stripe-purple-9) 50%, var(--stripe-blue-9) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--stripe-gray-1);
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin: calc(var(--stripe-spacing-unit) * 3) 0;
+            z-index: 100;
+            position: relative;
+        }
+
+        .title {
+            font-size: var(--stripe-font-size-4xl);
+            font-weight: 700;
+            color: var(--stripe-gray-0);
+            margin-bottom: calc(var(--stripe-spacing-unit) * 1);
+            background: linear-gradient(135deg, var(--stripe-blue-4), var(--stripe-purple-4));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .subtitle {
+            font-size: var(--stripe-font-size-lg);
+            color: var(--stripe-gray-3);
+            font-weight: 400;
+        }
+
+        .game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: linear-gradient(180deg, rgba(250, 252, 252, 0.02) 0%, rgba(43, 46, 68, 0.1) 100%);
+            border: 2px solid var(--stripe-gray-7);
+            border-radius: var(--stripe-border-radius-lg);
+            box-shadow: 
+                0 0 50px rgba(56, 189, 248, 0.1),
+                0 20px 40px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: var(--stripe-gray-2);
+            border-radius: 50%;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        .star.large {
+            width: 3px;
+            height: 3px;
+            background: var(--stripe-blue-3);
+            box-shadow: 0 0 6px var(--stripe-blue-3);
+        }
+
+        .star.medium {
+            width: 2px;
+            height: 2px;
+            background: var(--stripe-purple-3);
+            box-shadow: 0 0 4px var(--stripe-purple-3);
+        }
+
+        .star.small {
+            width: 1px;
+            height: 1px;
+            background: var(--stripe-gray-2);
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(180deg, rgba(250, 252, 252, 0.1) 0%, rgba(250, 252, 252, 0.05) 100%);
+            border-bottom: 1px solid var(--stripe-gray-7);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 calc(var(--stripe-spacing-unit) * 3);
+            backdrop-filter: blur(10px);
+        }
+
+        .hud-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hud-label {
+            font-size: var(--stripe-font-size-xs);
+            color: var(--stripe-gray-4);
+            font-weight: 500;
+            margin-bottom: calc(var(--stripe-spacing-unit) * 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .hud-value {
+            font-size: var(--stripe-font-size-xl);
+            font-weight: 700;
+            color: var(--stripe-gray-1);
+        }
+
+        .score .hud-value {
+            color: var(--stripe-blue-3);
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+
+        .health .hud-value {
+            color: var(--stripe-emerald-3);
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+
+        .level .hud-value {
+            color: var(--stripe-orange-3);
+            text-shadow: 0 0 10px rgba(253, 186, 116, 0.5);
+        }
+
+        .health-bar {
+            width: 100px;
+            height: 8px;
+            background: var(--stripe-gray-8);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: calc(var(--stripe-spacing-unit) * 0.5);
+            border: 1px solid var(--stripe-gray-6);
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--stripe-emerald-4), var(--stripe-emerald-5));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.6);
+        }
+
+        .game-area {
+            position: absolute;
+            top: 80px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+        }
+
+        .player {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, var(--stripe-blue-4), var(--stripe-blue-5));
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 
+                0 0 20px rgba(56, 189, 248, 0.6),
+                0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.1s ease;
+        }
+
+        .player::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(45deg, var(--stripe-blue-2), var(--stripe-blue-3));
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+
+        .bullet {
+            position: absolute;
+            width: 4px;
+            height: 12px;
+            background: linear-gradient(180deg, var(--stripe-blue-2), var(--stripe-blue-4));
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+        }
+
+        .enemy {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, var(--stripe-cerise-4), var(--stripe-cerise-5));
+            clip-path: polygon(50% 100%, 0% 0%, 100% 0%);
+            box-shadow: 
+                0 0 15px rgba(244, 114, 182, 0.6),
+                0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .enemy.type2 {
+            background: linear-gradient(45deg, var(--stripe-orange-4), var(--stripe-orange-5));
+            box-shadow: 
+                0 0 15px rgba(251, 146, 60, 0.6),
+                0 2px 8px rgba(0, 0, 0, 0.3);
+            width: 35px;
+            height: 35px;
+        }
+
+        .enemy.type3 {
+            background: linear-gradient(45deg, var(--stripe-purple-4), var(--stripe-purple-5));
+            box-shadow: 
+                0 0 15px rgba(196, 181, 253, 0.6),
+                0 2px 8px rgba(0, 0, 0, 0.3);
+            width: 40px;
+            height: 40px;
+        }
+
+        .power-up {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(45deg, var(--stripe-emerald-3), var(--stripe-emerald-4));
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(134, 239, 172, 0.8);
+            animation: pulse 1.5s ease-in-out infinite alternate;
+        }
+
+        .power-up::before {
+            content: '+';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--stripe-gray-9);
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .explosion {
+            position: absolute;
+            pointer-events: none;
+            animation: explode 0.5s ease-out forwards;
+        }
+
+        .explosion-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            animation: particle 0.5s ease-out forwards;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2); }
+        }
+
+        @keyframes explode {
+            0% { 
+                opacity: 1; 
+                transform: scale(0.5); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: scale(2); 
+            }
+        }
+
+        @keyframes particle {
+            0% { 
+                opacity: 1; 
+                transform: scale(1); 
+            }
+            100% { 
+                opacity: 0; 
+                transform: scale(0) translate(var(--dx), var(--dy)); 
+            }
+        }
+
+        .controls {
+            position: absolute;
+            bottom: calc(var(--stripe-spacing-unit) * 3);
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: calc(var(--stripe-spacing-unit) * 2);
+            z-index: 100;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: calc(var(--stripe-spacing-unit) * 1.5) calc(var(--stripe-spacing-unit) * 3);
+            border: none;
+            border-radius: var(--stripe-border-radius);
+            font-family: var(--stripe-font-family);
+            font-size: var(--stripe-font-size-base);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--stripe-blue-5), var(--stripe-blue-6));
+            color: white;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(250, 252, 252, 0.1);
+            color: var(--stripe-gray-1);
+            border: 2px solid var(--stripe-gray-6);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(250, 252, 252, 0.15);
+            border-color: var(--stripe-gray-5);
+            transform: translateY(-1px);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            background: linear-gradient(135deg, rgba(250, 252, 252, 0.95), rgba(246, 249, 252, 0.9));
+            color: var(--stripe-gray-8);
+            padding: calc(var(--stripe-spacing-unit) * 4);
+            border-radius: var(--stripe-border-radius-lg);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3), 
+                0 4px 12px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border: 2px solid var(--stripe-gray-3);
+            z-index: 200;
+            backdrop-filter: blur(20px);
+        }
+
+        .game-over h2 {
+            font-size: var(--stripe-font-size-3xl);
+            color: var(--stripe-gray-9);
+            margin-bottom: calc(var(--stripe-spacing-unit) * 2);
+            background: linear-gradient(135deg, var(--stripe-blue-6), var(--stripe-purple-6));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-over p {
+            font-size: var(--stripe-font-size-lg);
+            color: var(--stripe-gray-6);
+            margin-bottom: calc(var(--stripe-spacing-unit) * 3);
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: calc(var(--stripe-spacing-unit) * 12);
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: var(--stripe-gray-4);
+            font-size: var(--stripe-font-size-sm);
+            line-height: 1.6;
+            z-index: 100;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        @media (max-width: 900px) {
+            .game-container {
+                width: 90vw;
+                height: 70vh;
+            }
+            
+            .controls {
+                position: static;
+                transform: none;
+                margin-top: calc(var(--stripe-spacing-unit) * 3);
+            }
+            
+            .instructions {
+                position: static;
+                transform: none;
+                margin-top: calc(var(--stripe-spacing-unit) * 2);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header fade-in">
+        <h1 class="title">Space Shooter</h1>
+        <p class="subtitle">Defend the galaxy with Stripe-powered technology</p>
+    </div>
+
+    <div class="game-container fade-in">
+        <div class="stars" id="stars"></div>
+        
+        <div class="hud">
+            <div class="hud-item score">
+                <div class="hud-label">Score</div>
+                <div class="hud-value" id="score">0</div>
+            </div>
+            <div class="hud-item health">
+                <div class="hud-label">Health</div>
+                <div class="hud-value" id="health">100</div>
+                <div class="health-bar">
+                    <div class="health-fill" id="healthFill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="hud-item level">
+                <div class="hud-label">Level</div>
+                <div class="hud-value" id="level">1</div>
+            </div>
+        </div>
+        
+        <div class="game-area" id="gameArea">
+            <div class="player" id="player"></div>
+        </div>
+    </div>
+
+    <div class="controls fade-in">
+        <button class="btn btn-primary" id="startBtn">Start Game</button>
+        <button class="btn btn-secondary" id="pauseBtn" style="display: none;">Pause</button>
+    </div>
+
+    <div class="instructions fade-in">
+        <p>Use arrow keys or WASD to move • Space to shoot • Destroy enemies and collect power-ups</p>
+    </div>
+
+    <script>
+        class SpaceShooter {
+            constructor() {
+                this.gameArea = document.getElementById('gameArea');
+                this.player = document.getElementById('player');
+                this.scoreEl = document.getElementById('score');
+                this.healthEl = document.getElementById('health');
+                this.levelEl = document.getElementById('level');
+                this.healthFill = document.getElementById('healthFill');
+                this.startBtn = document.getElementById('startBtn');
+                this.pauseBtn = document.getElementById('pauseBtn');
+                this.starsEl = document.getElementById('stars');
+                
+                this.gameState = {
+                    isRunning: false,
+                    isPaused: false,
+                    score: 0,
+                    health: 100,
+                    level: 1,
+                    playerX: 380,
+                    playerY: 480,
+                    bullets: [],
+                    enemies: [],
+                    powerUps: [],
+                    particles: [],
+                    enemySpawnRate: 0.02,
+                    powerUpSpawnRate: 0.005
+                };
+
+                this.keys = {};
+                this.animationId = null;
+                this.lastShot = 0;
+                this.shotCooldown = 150;
+                
+                this.init();
+            }
+
+            init() {
+                this.createStars();
+                this.setupEventListeners();
+                this.updateHUD();
+                this.updatePlayerPosition();
+            }
+
+            createStars() {
+                const starCount = 100;
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = `star ${this.getRandomStarType()}`;
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.animationDelay = Math.random() * 2 + 's';
+                    this.starsEl.appendChild(star);
+                }
+            }
+
+            getRandomStarType() {
+                const types = ['small', 'medium', 'large'];
+                const weights = [0.7, 0.2, 0.1];
+                const rand = Math.random();
+                
+                if (rand < weights[0]) return types[0];
+                if (rand < weights[0] + weights[1]) return types[1];
+                return types[2];
+            }
+
+            setupEventListeners() {
+                this.startBtn.addEventListener('click', () => this.startGame());
+                this.pauseBtn.addEventListener('click', () => this.togglePause());
+                
+                document.addEventListener('keydown', (e) => {
+                    this.keys[e.key.toLowerCase()] = true;
+                    if (e.key === ' ') {
+                        e.preventDefault();
+                        if (!this.gameState.isRunning) {
+                            this.startGame();
+                        } else {
+                            this.togglePause();
+                        }
+                    }
+                });
+                
+                document.addEventListener('keyup', (e) => {
+                    this.keys[e.key.toLowerCase()] = false;
+                });
+            }
+
+            startGame() {
+                if (this.gameState.isRunning) return;
+                
+                this.gameState = {
+                    isRunning: true,
+                    isPaused: false,
+                    score: 0,
+                    health: 100,
+                    level: 1,
+                    playerX: 380,
+                    playerY: 480,
+                    bullets: [],
+                    enemies: [],
+                    powerUps: [],
+                    particles: [],
+                    enemySpawnRate: 0.02,
+                    powerUpSpawnRate: 0.005
+                };
+                
+                this.updateHUD();
+                this.startBtn.style.display = 'none';
+                this.pauseBtn.style.display = 'inline-flex';
+                this.removeGameOverScreen();
+                this.gameLoop();
+            }
+
+            togglePause() {
+                if (!this.gameState.isRunning) return;
+                
+                this.gameState.isPaused = !this.gameState.isPaused;
+                this.pauseBtn.textContent = this.gameState.isPaused ? 'Resume' : 'Pause';
+                
+                if (!this.gameState.isPaused) {
+                    this.gameLoop();
+                }
+            }
+
+            gameLoop() {
+                if (!this.gameState.isRunning || this.gameState.isPaused) return;
+                
+                this.handleInput();
+                this.spawnEnemies();
+                this.spawnPowerUps();
+                this.updateBullets();
+                this.updateEnemies();
+                this.updatePowerUps();
+                this.updateParticles();
+                this.checkCollisions();
+                this.updateLevel();
+                
+                this.animationId = requestAnimationFrame(() => this.gameLoop());
+            }
+
+            handleInput() {
+                const moveSpeed = 5;
+                const gameAreaWidth = this.gameArea.offsetWidth;
+                const gameAreaHeight = this.gameArea.offsetHeight;
+                const playerSize = 40;
+                
+                if (this.keys['arrowleft'] || this.keys['a']) {
+                    this.gameState.playerX = Math.max(0, this.gameState.playerX - moveSpeed);
+                }
+                if (this.keys['arrowright'] || this.keys['d']) {
+                    this.gameState.playerX = Math.min(gameAreaWidth - playerSize, this.gameState.playerX + moveSpeed);
+                }
+                if (this.keys['arrowup'] || this.keys['w']) {
+                    this.gameState.playerY = Math.max(0, this.gameState.playerY - moveSpeed);
+                }
+                if (this.keys['arrowdown'] || this.keys['s']) {
+                    this.gameState.playerY = Math.min(gameAreaHeight - playerSize, this.gameState.playerY + moveSpeed);
+                }
+                if (this.keys[' ']) {
+                    this.shoot();
+                }
+                
+                this.updatePlayerPosition();
+            }
+
+            updatePlayerPosition() {
+                this.player.style.left = this.gameState.playerX + 'px';
+                this.player.style.bottom = (this.gameArea.offsetHeight - this.gameState.playerY - 40) + 'px';
+            }
+
+            shoot() {
+                const now = Date.now();
+                if (now - this.lastShot < this.shotCooldown) return;
+                
+                this.lastShot = now;
+                const bullet = {
+                    x: this.gameState.playerX + 18,
+                    y: this.gameState.playerY,
+                    element: null
+                };
+                
+                bullet.element = this.createBulletElement(bullet);
+                this.gameArea.appendChild(bullet.element);
+                this.gameState.bullets.push(bullet);
+            }
+
+            createBulletElement(bullet) {
+                const element = document.createElement('div');
+                element.className = 'bullet';
+                element.style.left = bullet.x + 'px';
+                element.style.bottom = (this.gameArea.offsetHeight - bullet.y) + 'px';
+                return element;
+            }
+
+            spawnEnemies() {
+                if (Math.random() < this.gameState.enemySpawnRate) {
+                    const enemy = {
+                        x: Math.random() * (this.gameArea.offsetWidth - 40),
+                        y: -40,
+                        type: this.getEnemyType(),
+                        health: this.getEnemyHealth(),
+                        speed: this.getEnemySpeed(),
+                        element: null
+                    };
+                    
+                    enemy.element = this.createEnemyElement(enemy);
+                    this.gameArea.appendChild(enemy.element);
+                    this.gameState.enemies.push(enemy);
+                }
+            }
+
+            getEnemyType() {
+                const rand = Math.random();
+                if (rand < 0.6) return 'type1';
+                if (rand < 0.85) return 'type2';
+                return 'type3';
+            }
+
+            getEnemyHealth() {
+                const level = this.gameState.level;
+                switch (this.getEnemyType()) {
+                    case 'type1': return Math.floor(1 + level * 0.2);
+                    case 'type2': return Math.floor(2 + level * 0.3);
+                    case 'type3': return Math.floor(3 + level * 0.5);
+                    default: return 1;
+                }
+            }
+
+            getEnemySpeed() {
+                const baseSpeed = 1 + this.gameState.level * 0.1;
+                return baseSpeed + Math.random() * 0.5;
+            }
+
+            createEnemyElement(enemy) {
+                const element = document.createElement('div');
+                element.className = `enemy ${enemy.type}`;
+                element.style.left = enemy.x + 'px';
+                element.style.top = enemy.y + 'px';
+                return element;
+            }
+
+            spawnPowerUps() {
+                if (Math.random() < this.gameState.powerUpSpawnRate) {
+                    const powerUp = {
+                        x: Math.random() * (this.gameArea.offsetWidth - 25),
+                        y: -25,
+                        type: 'health',
+                        element: null
+                    };
+                    
+                    powerUp.element = this.createPowerUpElement(powerUp);
+                    this.gameArea.appendChild(powerUp.element);
+                    this.gameState.powerUps.push(powerUp);
+                }
+            }
+
+            createPowerUpElement(powerUp) {
+                const element = document.createElement('div');
+                element.className = 'power-up';
+                element.style.left = powerUp.x + 'px';
+                element.style.top = powerUp.y + 'px';
+                return element;
+            }
+
+            updateBullets() {
+                this.gameState.bullets = this.gameState.bullets.filter(bullet => {
+                    bullet.y -= 8;
+                    bullet.element.style.bottom = (this.gameArea.offsetHeight - bullet.y) + 'px';
+                    
+                    if (bullet.y < -20) {
+                        bullet.element.remove();
+                        return false;
+                    }
+                    return true;
+                });
+            }
+
+            updateEnemies() {
+                this.gameState.enemies = this.gameState.enemies.filter(enemy => {
+                    enemy.y += enemy.speed;
+                    enemy.element.style.top = enemy.y + 'px';
+                    
+                    if (enemy.y > this.gameArea.offsetHeight + 40) {
+                        enemy.element.remove();
+                        return false;
+                    }
+                    return true;
+                });
+            }
+
+            updatePowerUps() {
+                this.gameState.powerUps = this.gameState.powerUps.filter(powerUp => {
+                    powerUp.y += 2;
+                    powerUp.element.style.top = powerUp.y + 'px';
+                    
+                    if (powerUp.y > this.gameArea.offsetHeight + 25) {
+                        powerUp.element.remove();
+                        return false;
+                    }
+                    return true;
+                });
+            }
+
+            updateParticles() {
+                this.gameState.particles = this.gameState.particles.filter(particle => {
+                    particle.life -= 16;
+                    if (particle.life <= 0) {
+                        particle.element.remove();
+                        return false;
+                    }
+                    return true;
+                });
+            }
+
+            checkCollisions() {
+                // Bullet-Enemy collisions
+                this.gameState.bullets.forEach((bullet, bulletIndex) => {
+                    this.gameState.enemies.forEach((enemy, enemyIndex) => {
+                        if (this.isColliding(bullet, enemy, 4, this.getEnemySize(enemy.type))) {
+                            enemy.health--;
+                            bullet.element.remove();
+                            this.gameState.bullets.splice(bulletIndex, 1);
+                            
+                            if (enemy.health <= 0) {
+                                this.destroyEnemy(enemy, enemyIndex);
+                                this.gameState.score += this.getEnemyScore(enemy.type);
+                            }
+                        }
+                    });
+                });
+
+                // Player-Enemy collisions
+                this.gameState.enemies.forEach((enemy, enemyIndex) => {
+                    if (this.isColliding(
+                        { x: this.gameState.playerX, y: this.gameState.playerY },
+                        enemy, 40, this.getEnemySize(enemy.type)
+                    )) {
+                        this.destroyEnemy(enemy, enemyIndex);
+                        this.gameState.health -= 20;
+                        this.updateHUD();
+                        
+                        if (this.gameState.health <= 0) {
+                            this.endGame();
+                        }
+                    }
+                });
+
+                // Player-PowerUp collisions
+                this.gameState.powerUps.forEach((powerUp, powerUpIndex) => {
+                    if (this.isColliding(
+                        { x: this.gameState.playerX, y: this.gameState.playerY },
+                        powerUp, 40, 25
+                    )) {
+                        this.collectPowerUp(powerUp, powerUpIndex);
+                    }
+                });
+            }
+
+            isColliding(obj1, obj2, size1, size2) {
+                const distance = Math.sqrt(
+                    Math.pow(obj1.x - obj2.x, 2) + Math.pow(obj1.y - obj2.y, 2)
+                );
+                return distance < (size1 + size2) / 2;
+            }
+
+            getEnemySize(type) {
+                switch (type) {
+                    case 'type1': return 30;
+                    case 'type2': return 35;
+                    case 'type3': return 40;
+                    default: return 30;
+                }
+            }
+
+            getEnemyScore(type) {
+                switch (type) {
+                    case 'type1': return 10;
+                    case 'type2': return 25;
+                    case 'type3': return 50;
+                    default: return 10;
+                }
+            }
+
+            destroyEnemy(enemy, index) {
+                this.createExplosion(enemy.x, enemy.y);
+                enemy.element.remove();
+                this.gameState.enemies.splice(index, 1);
+                this.updateHUD();
+            }
+
+            collectPowerUp(powerUp, index) {
+                this.gameState.health = Math.min(100, this.gameState.health + 20);
+                this.gameState.score += 5;
+                powerUp.element.remove();
+                this.gameState.powerUps.splice(index, 1);
+                this.updateHUD();
+            }
+
+            createExplosion(x, y) {
+                const explosion = document.createElement('div');
+                explosion.className = 'explosion';
+                explosion.style.left = x + 'px';
+                explosion.style.top = y + 'px';
+                
+                // Create particles
+                for (let i = 0; i < 8; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'explosion-particle';
+                    particle.style.background = `hsl(${Math.random() * 60 + 15}, 100%, 60%)`;
+                    particle.style.left = '15px';
+                    particle.style.top = '15px';
+                    
+                    const angle = (i / 8) * Math.PI * 2;
+                    const distance = 50 + Math.random() * 30;
+                    particle.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+                    particle.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+                    
+                    explosion.appendChild(particle);
+                }
+                
+                this.gameArea.appendChild(explosion);
+                
+                setTimeout(() => {
+                    explosion.remove();
+                }, 500);
+            }
+
+            updateLevel() {
+                const newLevel = Math.floor(this.gameState.score / 200) + 1;
+                if (newLevel > this.gameState.level) {
+                    this.gameState.level = newLevel;
+                    this.gameState.enemySpawnRate += 0.003;
+                    this.gameState.powerUpSpawnRate += 0.001;
+                    this.updateHUD();
+                }
+            }
+
+            updateHUD() {
+                this.scoreEl.textContent = this.gameState.score;
+                this.healthEl.textContent = this.gameState.health;
+                this.levelEl.textContent = this.gameState.level;
+                this.healthFill.style.width = this.gameState.health + '%';
+            }
+
+            endGame() {
+                this.gameState.isRunning = false;
+                cancelAnimationFrame(this.animationId);
+                
+                this.startBtn.style.display = 'inline-flex';
+                this.startBtn.textContent = 'Play Again';
+                this.pauseBtn.style.display = 'none';
+                
+                this.showGameOverScreen();
+                this.clearEntities();
+            }
+
+            showGameOverScreen() {
+                const gameOver = document.createElement('div');
+                gameOver.className = 'game-over fade-in';
+                gameOver.innerHTML = `
+                    <h2>Game Over</h2>
+                    <p>Final Score: ${this.gameState.score}</p>
+                    <p>Level Reached: ${this.gameState.level}</p>
+                    <p>Thanks for playing!</p>
+                `;
+                this.gameArea.appendChild(gameOver);
+            }
+
+            removeGameOverScreen() {
+                const gameOver = this.gameArea.querySelector('.game-over');
+                if (gameOver) {
+                    gameOver.remove();
+                }
+            }
+
+            clearEntities() {
+                [...this.gameState.bullets, ...this.gameState.enemies, ...this.gameState.powerUps]
+                    .forEach(entity => entity.element.remove());
+                this.gameState.bullets = [];
+                this.gameState.enemies = [];
+                this.gameState.powerUps = [];
+                this.gameState.particles = [];
+            }
+        }
+
+        // Initialize game when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new SpaceShooter();
+        });
+    </script>
+</body>
+</html>
